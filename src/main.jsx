@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -8,7 +8,10 @@ import Contact from './components/Contact.jsx';
 import Error from './components/Error.jsx';
 import Body from './components/Body.jsx';
 import Restaurant from './components/Restaurant.jsx';
+import Shimmer from './components/Shimmer.jsx';
+import Cart from './components/Cart.jsx';
 
+const Grocery = lazy(()  => import('./components/Grocery.jsx'))
 const appRoutes = createBrowserRouter([
   {
     path: '/',
@@ -29,6 +32,14 @@ const appRoutes = createBrowserRouter([
       {
         path:'restaurant/:id',
         element:<Restaurant/>
+      },
+      {
+        path:'/Grocery',
+        element:<Suspense fallback={<Shimmer/>}><Grocery/></Suspense>
+      },
+      {
+        path:'/cart',
+        element:<Cart/>
       }
     ],
     errorElement: <Error />

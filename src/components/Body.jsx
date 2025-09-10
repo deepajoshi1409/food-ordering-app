@@ -1,11 +1,16 @@
 import { Link } from "react-router-dom";
-import Restrocard from "./Restrocard.jsx";
+import Restrocard, { PromotedRestroCard } from "./Restrocard.jsx";
 import Shimmer from "./Shimmer.jsx";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import useOnlineStatus from "../utils/useOnlineStatus.jsx";
+import UserContext from "../utils/UserContext.jsx";
 const Body = () => {
     const [listOfRestraunts, setListOfRestraunts] = useState([]);
     const [filterdRestraunt,setFilterdrestraunt] = useState([]);
-    const [searchText,setSearchText] = useState("")
+    const [searchText,setSearchText] = useState("");
+    const RestrocardPromoted = PromotedRestroCard(Restrocard);
+    const {loggedInUser,setUserName} = useContext(UserContext)
+    
     useEffect(() => {
         fetchData();
     }, []);
@@ -15,33 +20,45 @@ const Body = () => {
         setListOfRestraunts(json.data.cards);
         setFilterdrestraunt(json.data.cards)
     }
+    if(!useOnlineStatus()) return (<div>you are offine !!! check your internet</div>)
     if(listOfRestraunts.length === 0){
         return <Shimmer/>
     }
+
     return (
         <div>
-            <div className='filter'>
+            <div className='filter flex items-center'>
+               
                 <div className="search">
-                    <input type="text" className="searchBox" value={searchText} 
+                    <input type="text" className="border border-solid border-black m-4 px-4 py-2 rounded-xl" value={searchText} 
                     onChange={(e)=>{
                         setSearchText(e.target.value)
                     }}></input>
-                    <button className="searchBtn" onClick={()=>{
-                        console.log(searchText)
+                    <button className="border border-solid bg-blue-500 px-4 py-2 rounded-xl text-white text-xl cursor-pointer" onClick={()=>{
                         const filterdData = listOfRestraunts.filter((res)=>res?.card?.card?.info?.name.toLowerCase().includes(searchText.toLowerCase()))
                         setFilterdrestraunt(filterdData)
                     }}>Search</button>
                 </div>
-                <button className="filter-btn" onClick={() => {
+                <button className="m-3 border border-solid bg-blue-500 rounded-xl text-xl text-white px-4 py-2 cursor-pointer " onClick={() => {
                     const filteredData = listOfRestraunts.filter((res) => res?.card?.card?.info?.avgRatingString > 4.5)
                     setFilterdrestraunt(filteredData)
                 }}>See TopRated Restraunts</button>
+                <div>
+                    <input className="borderborder-solid border-black m-4 px-4 py-2 rounded-xl" value={loggedInUser} 
+                    onChange={(e)=>setUserName(e.target.value)} ></input>
+                </div>
             </div>
-            <div className='restraunt-cards'>
+            <div className='flex flex-wrap'>
                 {
                     filterdRestraunt.map(res =>
                         res?.card?.card?.info && 
-                      <Link  key={res?.card?.card?.info?.id} to={"/restaurant/"+res?.card?.card?.info?.id}> <Restrocard resData={res} /></Link> )
+                      <Link  key={res?.card?.card?.info?.id} to={"/restaurant/"+res?.card?.card?.info?.id}> 
+                      
+                      {(res?.card?.card?.info?.promoted) ? <RestrocardPromoted resData={res}/> :  <Restrocard resData={res} />}
+                     
+                      
+                      </Link> 
+                      )
                 }
 
             </div>
